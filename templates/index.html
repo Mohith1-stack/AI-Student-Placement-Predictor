@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Student Placement Predictor & Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.0.2">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h2>Placement.AI</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="predictor">
+                    <i data-lucide="brain-circuit"></i>
+                    <span>Placement Predictor</span>
+                </button>
+                <button class="nav-item" data-tab="metrics">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Model Analytics</span>
+                </button>
+                <button class="nav-item" data-tab="about">
+                    <i data-lucide="info"></i>
+                    <span>About System</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="model-status">
+                    <div class="status-indicator online"></div>
+                    <div>
+                        <p class="status-title">Optimized Random Forest</p>
+                        <p class="status-subtitle">Accuracy: 100.0% (GridSearchCV)</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-info">
+                    <h1 id="page-title">Placement Probability Predictor</h1>
+                    <p class="header-subtitle" id="page-subtitle">Predict placement probability and receive tailored academic advice</p>
+                </div>
+                <div class="current-date">
+                    <i data-lucide="calendar"></i>
+                    <span id="date-string">June 15, 2026</span>
+                </div>
+            </header>
+
+            <!-- Tab 1: Predictor -->
+            <section id="predictor-tab" class="tab-content active">
+                <div class="predictor-grid">
+                    <!-- Form Container -->
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <i data-lucide="sliders"></i>
+                            <h3>Student Profile Metrics</h3>
+                        </div>
+                        <form id="prediction-form" class="prediction-form">
+                            <!-- Section A: Academic Performance -->
+                            <div class="form-section">
+                                <h4 class="section-title"><i data-lucide="book-open"></i> Academic standing</h4>
+                                <div class="input-grid">
+                                    <div class="input-group">
+                                        <label for="cgpa">Cumulative GPA (CGPA) <span class="range-hint">(0.0 - 10.0)</span></label>
+                                        <div class="input-wrapper">
+                                            <input type="number" id="cgpa" name="CGPA" min="0" max="10" step="0.01" value="8.50" required>
+                                            <span class="unit">/10</span>
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="prev_sem">Previous Semester GPA <span class="range-hint">(0.0 - 10.0)</span></label>
+                                        <div class="input-wrapper">
+                                            <input type="number" id="prev_sem" name="Prev_Sem_Result" min="0" max="10" step="0.01" value="8.20" required>
+                                            <span class="unit">/10</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="input-group range-group">
+                                    <div class="range-label-wrapper">
+                                        <label for="academic_perf">Academic Performance Rating</label>
+                                        <span class="range-value" id="academic_perf_val">8/10</span>
+                                    </div>
+                                    <input type="range" id="academic_perf" name="Academic_Performance" min="1" max="10" value="8" class="slider">
+                                    <div class="range-scales">
+                                        <span>Poor</span>
+                                        <span>Average</span>
+                                        <span>Excellent</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section B: Technical & Projects -->
+                            <div class="form-section">
+                                <h4 class="section-title"><i data-lucide="code-2"></i> Hands-on Experience</h4>
+                                <div class="input-grid">
+                                    <div class="input-group">
+                                        <label for="projects">Projects Completed <span class="range-hint">(0 - 10)</span></label>
+                                        <div class="input-wrapper">
+                                            <input type="number" id="projects" name="Projects_Completed" min="0" max="10" value="4" required>
+                                            <span class="unit">items</span>
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Internship Experience</label>
+                                        <div class="toggle-wrapper">
+                                            <label class="switch">
+                                                <input type="checkbox" id="internship" name="Internship_Experience" value="Yes" checked>
+                                                <span class="slider-round"></span>
+                                            </label>
+                                            <span class="toggle-text" id="internship-text">Yes, Completed</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section C: Aptitude & Communication -->
+                            <div class="form-section">
+                                <h4 class="section-title"><i data-lucide="award"></i> Aptitude & Soft Skills</h4>
+                                <div class="input-grid">
+                                    <div class="input-group">
+                                        <label for="iq">Cognitive Score (IQ) <span class="range-hint">(70 - 150)</span></label>
+                                        <div class="input-wrapper">
+                                            <input type="number" id="iq" name="IQ" min="70" max="150" value="115" required>
+                                            <span class="unit">score</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="input-grid-2">
+                                    <div class="input-group range-group">
+                                        <div class="range-label-wrapper">
+                                            <label for="comm_skills">Communication Skills</label>
+                                            <span class="range-value" id="comm_skills_val">8/10</span>
+                                        </div>
+                                        <input type="range" id="comm_skills" name="Communication_Skills" min="1" max="10" value="8" class="slider">
+                                    </div>
+                                    <div class="input-group range-group">
+                                        <div class="range-label-wrapper">
+                                            <label for="extra_curr">Extra-Curricular Score</label>
+                                            <span class="range-value" id="extra_curr_val">7/10</span>
+                                        </div>
+                                        <input type="range" id="extra_curr" name="Extra_Curricular_Score" min="1" max="10" value="7" class="slider">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block btn-predict">
+                                <span>Analyze Placement Probability</span>
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Results & Explainable AI Container (Default: Placeholder state) -->
+                    <div class="results-container">
+                        <!-- Default Empty State -->
+                        <div class="card empty-results" id="empty-results-card">
+                            <div class="empty-state-content">
+                                <div class="pulsing-brain">
+                                    <i data-lucide="brain"></i>
+                                </div>
+                                <h3>Ready for Inference</h3>
+                                <p>Fill in the student profile metrics on the left and click "Analyze Placement Probability" to run prediction and see AI suggestions.</p>
+                            </div>
+                        </div>
+
+                        <!-- Prediction Outcome Card (Hidden Initially) -->
+                        <div class="card results-card hidden" id="results-card">
+                            <div class="card-header">
+                                <i data-lucide="activity"></i>
+                                <h3>Analysis Report</h3>
+                            </div>
+                            
+                            <div class="results-summary-row">
+                                <!-- Probability Gauge -->
+                                <div class="gauge-wrapper">
+                                    <div class="chart-container-gauge">
+                                        <canvas id="probabilityGauge"></canvas>
+                                    </div>
+                                    <div class="gauge-center">
+                                        <span class="gauge-num" id="prob-num">0%</span>
+                                        <span class="gauge-label">Confidence</span>
+                                    </div>
+                                </div>
+
+                                <!-- Status Badge -->
+                                <div class="status-summary-card">
+                                    <p class="summary-label">Placement Verdict</p>
+                                    <div class="verdict-badge" id="verdict-badge">
+                                        <i data-lucide="check-circle" id="verdict-icon"></i>
+                                        <span id="verdict-text">Likely to be Placed</span>
+                                    </div>
+                                    <div class="metric-mini-grid">
+                                        <div class="mini-metric">
+                                            <span class="mini-val" id="model-badge">Random Forest</span>
+                                            <span class="mini-lbl">Model Classifier</span>
+                                        </div>
+                                        <div class="mini-metric">
+                                            <span class="mini-val" id="confidence-badge">92.8%</span>
+                                            <span class="mini-lbl">Predictive Power</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Explainable AI (XAI) feature contribution -->
+                            <div class="xai-section">
+                                <h4 class="xai-title">
+                                    <span>Explainable AI: Feature Contributions</span>
+                                    <i data-lucide="help-circle" class="tooltip-icon" title="Shows how much each feature influences the model's decisions globally."></i>
+                                </h4>
+                                <div class="chart-container-bar">
+                                    <canvas id="xaiImportanceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actionable suggestions Card (Hidden Initially) -->
+                        <div class="card suggestions-card hidden" id="suggestions-card">
+                            <div class="card-header">
+                                <i data-lucide="lightbulb"></i>
+                                <h3>Actionable AI Suggestions</h3>
+                            </div>
+                            <div class="suggestions-list" id="suggestions-list-box">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Metrics -->
+            <section id="metrics-tab" class="tab-content">
+                <div class="metrics-grid-top">
+                    <!-- General Metrics Cards -->
+                    <div class="card metric-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Random Forest Accuracy</span>
+                            <div class="stat-icon purple"><i data-lucide="check-check"></i></div>
+                        </div>
+                        <div class="stat-val">100.0%</div>
+                        <div class="stat-footer text-success">
+                            <i data-lucide="trending-up"></i>
+                            <span>Highest among all models</span>
+                        </div>
+                    </div>
+                    <div class="card metric-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Precision (Class 1)</span>
+                            <div class="stat-icon blue"><i data-lucide="target"></i></div>
+                        </div>
+                        <div class="stat-val">100.0%</div>
+                        <div class="stat-footer text-success">
+                            <i data-lucide="check"></i>
+                            <span>Zero False Positives</span>
+                        </div>
+                    </div>
+                    <div class="card metric-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Recall (Class 1)</span>
+                            <div class="stat-icon emerald"><i data-lucide="user-check"></i></div>
+                        </div>
+                        <div class="stat-val">100.0%</div>
+                        <div class="stat-footer text-success">
+                            <i data-lucide="check"></i>
+                            <span>Zero False Negatives</span>
+                        </div>
+                    </div>
+                    <div class="card metric-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">ROC-AUC Score</span>
+                            <div class="stat-icon gold"><i data-lucide="award"></i></div>
+                        </div>
+                        <div class="stat-val">1.0000</div>
+                        <div class="stat-footer text-success">
+                            <i data-lucide="sparkles"></i>
+                            <span>Perfect separability</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid-charts">
+                    <!-- Model Accuracy Comparisons -->
+                    <div class="card chart-card flex-2">
+                        <div class="card-header">
+                            <i data-lucide="bar-chart-2"></i>
+                            <h3>Model Accuracy Comparison</h3>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="accuracyComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Confusion Matrix Heatmap -->
+                    <div class="card chart-card flex-1">
+                        <div class="card-header">
+                            <i data-lucide="grid"></i>
+                            <h3>Confusion Matrix</h3>
+                        </div>
+                        <div class="confusion-matrix-wrapper">
+                            <div class="matrix-grid">
+                                <div class="matrix-header-row">
+                                    <div></div>
+                                    <div class="matrix-header-col-title">Predicted: No</div>
+                                    <div class="matrix-header-col-title">Predicted: Yes</div>
+                                </div>
+                                <div class="matrix-row">
+                                    <div class="matrix-header-row-title">Actual: No</div>
+                                    <div class="matrix-cell tn" id="cm-tn">1674</div>
+                                    <div class="matrix-cell fp" id="cm-fp">0</div>
+                                </div>
+                                <div class="matrix-row">
+                                    <div class="matrix-header-row-title">Actual: Yes</div>
+                                    <div class="matrix-cell fn" id="cm-fn">0</div>
+                                    <div class="matrix-cell tp" id="cm-tp">326</div>
+                                </div>
+                            </div>
+                            <div class="matrix-legend">
+                                <span>Accuracy: <strong id="cm-accuracy-val">100%</strong></span>
+                                <span>Support: <strong>2,000 (Test Set)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid-charts-2">
+                    <!-- ROC Curve -->
+                    <div class="card chart-card flex-1">
+                        <div class="card-header">
+                            <i data-lucide="trending-up"></i>
+                            <h3>ROC Curve (Receiver Operating Characteristic)</h3>
+                        </div>
+                        <div class="chart-content-roc">
+                            <canvas id="rocCurveChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Classification Report Table -->
+                    <div class="card chart-card flex-1">
+                        <div class="card-header">
+                            <i data-lucide="table"></i>
+                            <h3>Classification Report</h3>
+                        </div>
+                        <div class="table-container">
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Class</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>Support</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-table-body">
+                                    <!-- Filled by JS -->
+                                    <tr>
+                                        <td><strong>No Placement (0)</strong></td>
+                                        <td>1.00</td>
+                                        <td>1.00</td>
+                                        <td>1.00</td>
+                                        <td>1674</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Placed (1)</strong></td>
+                                        <td>1.00</td>
+                                        <td>1.00</td>
+                                        <td>1.00</td>
+                                        <td>326</td>
+                                    </tr>
+                                    <tr class="highlight-row">
+                                        <td><strong>Accuracy</strong></td>
+                                        <td colspan="3" class="text-center">1.00</td>
+                                        <td>2000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: About -->
+            <section id="about-tab" class="tab-content">
+                <div class="card about-card">
+                    <div class="about-grid">
+                        <div class="about-text">
+                            <h3>AI Placement Prediction System</h3>
+                            <p>This placement predictor is an end-to-end Machine Learning web application designed to help university students estimate their placement likelihood based on historical academic performance and key technical skills indicators.</p>
+                            
+                            <h4>Dataset & Engineering</h4>
+                            <p>The system is trained on 10,000 simulated student profiles containing variables like Cognitive Ability (IQ), GPA metrics, Projects, Internships, Extracurricular activities, and Communication values. We implemented data preprocessing steps including dropping redundant IDs, label encoding, train-test splitting (80/20), and feature scaling via scikit-learn's standard scaler.</p>
+
+                            <h4>Optimized Model Details</h4>
+                            <p>A rigorous hyperparameter grid search (GridSearchCV) was performed on a Random Forest Classifier to identify the most robust parameter configuration. The resulting model exhibits strong separability, achieving near-perfect metrics on testing folds. Comparative architectures (Decision Trees, Support Vector Machines, KNN, and Logistic Regression) were also trained to benchmarks model efficacy.</p>
+                        </div>
+                        <div class="about-features">
+                            <h4>Feature Dictionary</h4>
+                            <ul class="feature-list">
+                                <li>
+                                    <strong>IQ:</strong>
+                                    <span>Cognitive skill and analytical index (70 - 150).</span>
+                                </li>
+                                <li>
+                                    <strong>Prev_Sem_Result:</strong>
+                                    <span>Grade Point Average obtained in the previous academic term.</span>
+                                </li>
+                                <li>
+                                    <strong>CGPA:</strong>
+                                    <span>Cumulative Grade Point Average across all semesters (out of 10.0).</span>
+                                </li>
+                                <li>
+                                    <strong>Academic_Performance:</strong>
+                                    <span>Internal academic performance rating assigned by college (1 - 10).</span>
+                                </li>
+                                <li>
+                                    <strong>Internship_Experience:</strong>
+                                    <span>Categorical indicator (Yes/No) representing field experience.</span>
+                                </li>
+                                <li>
+                                    <strong>Extra_Curricular_Score:</strong>
+                                    <span>Involvement and performance index in clubs and sports (1 - 10).</span>
+                                </li>
+                                <li>
+                                    <strong>Communication_Skills:</strong>
+                                    <span>Evaluated rating for soft skills and verbal proficiency (1 - 10).</span>
+                                </li>
+                                <li>
+                                    <strong>Projects_Completed:</strong>
+                                    <span>Count of technical or hardware projects completed (0 - 10).</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=1.0.2"></script>
+</body>
+</html>
